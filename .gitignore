@@ -5,3 +5,8 @@ __pycache__/
 .env.*
 !.env.example
 
+# Certificado SSL e arquivos do Certbot
+certbot/
+# Instaladores do No-IP
+noip-duc_3.3.0/
+noip-duc_3.3.0.tar.gz
