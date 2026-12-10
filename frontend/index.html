@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Equipamentos</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Gestão de Equipamentos</h1>
+        <p>Sistema de controle de equipamentos</p>
+    </header>
+
+    <main>
+
+        <section>
+            <h2>Cadastrar equipamento</h2>
+
+            <form>
+                <label>Número de identificação</label>
+                <input type="text" name="identificacao" required>
+
+                <label>Nome do equipamento</label>
+                <input type="text" name="nome" required>
+
+                <label>Descrição</label>
+                <textarea name="descricao"></textarea>
+
+                <button type="submit">Cadastrar</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Equipamentos cadastrados</h2>
+            <div id="lista-equipamentos">
+                <p>Nenhum equipamento cadastrado.</p>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>
+
