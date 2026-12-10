@@ -50,61 +50,139 @@
             const listaDiv = document.getElementById("lista-equipamentos");
 
             try {
-		 const resposta = await fetch(`/api/equipamento/${identificacao}`, {
-                        method: "PUT",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(dadosAtualizados)
-                });
-
+                // Faz a chamada GET na sua rota (ajuste "/api/equipamentos" conforme o seu Nginx)
+                const resposta = await fetch("/api/equipamentos");
+                
                 if (!resposta.ok) {
-                        const erro = await resposta.json();
-                        alert("Erro ao atualizar: " + (erro.detail || "Equipamento não encontrado."));
-                return;
+                    throw new Error("Erro na resposta do servidor");
                 }
 
-                alert("Equipamento atualizado com sucesso!");
-                form.reset();
-                carregarEquipamentos();
+                // O seu FastAPI retorna {"mensagem": "...", "dados": [...]}
+                const resultado = await resposta.json();
+                const equipamentos = resultado.dados;
 
+                // Se a lista vier vazia, mantém a mensagem padrão
+                if (!equipamentos || equipamentos.length === 0) {
+                    listaDiv.innerHTML = "<p>Nenhum equipamento cadastrado.</p>";
+                    return;
+                }
+
+                // Monta os cards/itens na tela para cada equipamento encontrado
+                listaDiv.innerHTML = equipamentos.map(item => `
+                    <div class="equipamento-item">
+                        <h3>${item.nome} (ID: ${item.identificacao})</h3>
+                        <p>${item.descricao || "Sem descrição"}</p>
+                    </div>
+                `).join("");
+
+            } catch (erro) {
+                console.error("Erro ao buscar equipamentos:", erro);
+                listaDiv.innerHTML = "<p>Não foi possível carregar os equipamentos.</p>";
+            }
+        }
+
+        // Executa a função automaticamente assim que a página terminar de carregar
+        document.addEventListener("DOMContentLoaded", carregarEquipamentos);
+ 	const form = document.getElementById("form-equipamento");
+
+        form.addEventListener("submit", async function(evento) {
+                // 1. Impede que o navegador recarregue a página ao clicar no botão
+                evento.preventDefault();
+
+                // 2. Monta o JSON exatamente como o schema Pydantic do FastAPI espera
+                const novoEquipamento = {
+                        identificacao: form.identificacao.value,
+                        nome: form.nome.value,
+                        descricao: form.descricao.value
+                };
+
+                try {
+                        // 3. Envia os dados via POST (ajuste o caminho "/api/equipamentos" se usou outro no Nginx)
+                        const resposta = await fetch("/api/equipamentos", {
+                                method: "POST",
+                                headers: {
+                                        "Content-Type": "application/json"
+                                },
+                                body: JSON.stringify(novoEquipamento)
+                        });
+
+                        if (!resposta.ok) {
+                                const erro = await resposta.json();
+                                alert("Erro ao cadastrar: " + (erro.detail || "Verifique os dados informados."));
+                                return;
+                        }
+
+                        // 4. Limpa os campos do formulário e recarrega a lista na tela
+                        form.reset();
+                        carregarEquipamentos();
                 } catch (erro) {
-                        console.error("Erro na requisição PUT:", erro);
+                        console.error("Erro na requisição POST:", erro);
                         alert("Não foi possível conectar com o servidor.");
                 }
         });
+        const btnAtualizar = document.getElementById("btn-atualizar");
+        const btnDeletar = document.getElementById("btn-deletar");
 
+        
+    	async function carregarEquipamentos() {
+    	const listaDiv = document.getElementById("lista-equipamentos");
 
-        // ROTINA 2: DELETAR (DELETE /equipamento/{identificacao})
-        btnDeletar.addEventListener("click", async function() {
-        const identificacao = form.identificacao.value.trim();
+    	try {
+		const resposta = await fetch(`/api/equipamento/${identificacao}`, {
+		method: "PUT",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(dadosAtualizados)
+	});
 
-        if (!identificacao) {
-                alert("Informe o Número de identificação do equipamento que deseja deletar.");
-                return;
-        }
-
-        if (!confirm(`Tem certeza que deseja excluir o equipamento ${identificacao}?`)) {
-                return;
-        }
-
-        try {
-                const resposta = await fetch(`/api/equipamento/${identificacao}`, {
-                method: "DELETE"
-        });
-
-        if (!resposta.ok) {
-            const erro = await resposta.json();
-            alert("Erro ao deletar: " + (erro.detail || "Equipamento não encontrado."));
-            return;
+	if (!resposta.ok) {
+		const erro = await resposta.json();
+		alert("Erro ao atualizar: " + (erro.detail || "Equipamento não encontrado."));
+	return;
 	}
 
-        alert("Equipamento excluído com sucesso!");
-        form.reset();
-                carregarEquipamentos();
+	alert("Equipamento atualizado com sucesso!");
+	form.reset();
+	carregarEquipamentos();
 
-        } catch (erro) {
-                console.error("Erro na requisição DELETE:", erro);
-                alert("Não foi possível conectar com o servidor.");
-         }
+	} catch (erro) {
+		console.error("Erro na requisição PUT:", erro);
+		alert("Não foi possível conectar com o servidor.");
+	}
+});
+
+
+	// ROTINA 2: DELETAR (DELETE /equipamento/{identificacao})
+	btnDeletar.addEventListener("click", async function() {
+	const identificacao = form.identificacao.value.trim();
+
+	if (!identificacao) {
+		alert("Informe o Número de identificação do equipamento que deseja deletar.");
+		return;
+	}
+
+	if (!confirm(`Tem certeza que deseja excluir o equipamento ${identificacao}?`)) {
+		return;
+	}
+
+	try {
+		const resposta = await fetch(`/api/equipamento/${identificacao}`, {
+		method: "DELETE"
+	});
+
+	if (!resposta.ok) {
+	    const erro = await resposta.json();
+	    alert("Erro ao deletar: " + (erro.detail || "Equipamento não encontrado."));
+	    return;
+	}
+
+	alert("Equipamento excluído com sucesso!");
+	form.reset();
+		carregarEquipamentos();
+
+	} catch (erro) {
+		console.error("Erro na requisição DELETE:", erro);
+		alert("Não foi possível conectar com o servidor.");
+	 }
 });
 
 
