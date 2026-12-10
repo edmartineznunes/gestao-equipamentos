@@ -1,4 +1,19 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
+from fastapi import HTTPException
+
+from app.database import engine, Base
+from app.database import get_db
+from app import models
+
+
+from fastapi import Depends
+from sqlalchemy.orm import Session
+
+#Criação da tabela do DB baseada no modelo(models.py)
+Base.metadata.create_all(bind=engine)
+
+from fastapi import FastAPI
 from fastapi import HTTPException
 from pydantic import BaseModel
 
