@@ -9,7 +9,7 @@
 <body>
 
     <header>
-        <h1>Gestão de Equipamentos - Deploy Automático Feito ! </h1>
+        <h1>Gestão de Equipamentos</h1>
         <p>Sistema de controle de equipamentos</p>
     </header>
 
@@ -18,7 +18,7 @@
         <section>
             <h2>Cadastrar equipamento</h2>
 
-            <form>
+            <form id="form-equipamento" >
                 <label>Número de identificação</label>
                 <input type="text" name="identificacao" required>
 
@@ -28,8 +28,11 @@
                 <label>Descrição</label>
                 <textarea name="descricao"></textarea>
 
-                <button type="submit">Cadastrar</button>
+                <button type="submit" id="btn-cadastrar">Cadastrar</button>
+                <button type="button" id="btn-atualizar">Atualizar</button>
+                <button type="button" id="btn-deletar">Deletar</button>
             </form>
+
         </section>
 
         <section>
@@ -41,6 +44,74 @@
 
     </main>
 
+    <script>
+        
+        async function carregarEquipamentos() {
+            const listaDiv = document.getElementById("lista-equipamentos");
+
+            try {
+		 const resposta = await fetch(`/api/equipamento/${identificacao}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(dadosAtualizados)
+                });
+
+                if (!resposta.ok) {
+                        const erro = await resposta.json();
+                        alert("Erro ao atualizar: " + (erro.detail || "Equipamento não encontrado."));
+                return;
+                }
+
+                alert("Equipamento atualizado com sucesso!");
+                form.reset();
+                carregarEquipamentos();
+
+                } catch (erro) {
+                        console.error("Erro na requisição PUT:", erro);
+                        alert("Não foi possível conectar com o servidor.");
+                }
+        });
+
+
+        // ROTINA 2: DELETAR (DELETE /equipamento/{identificacao})
+        btnDeletar.addEventListener("click", async function() {
+        const identificacao = form.identificacao.value.trim();
+
+        if (!identificacao) {
+                alert("Informe o Número de identificação do equipamento que deseja deletar.");
+                return;
+        }
+
+        if (!confirm(`Tem certeza que deseja excluir o equipamento ${identificacao}?`)) {
+                return;
+        }
+
+        try {
+                const resposta = await fetch(`/api/equipamento/${identificacao}`, {
+                method: "DELETE"
+        });
+
+        if (!resposta.ok) {
+            const erro = await resposta.json();
+            alert("Erro ao deletar: " + (erro.detail || "Equipamento não encontrado."));
+            return;
+	}
+
+        alert("Equipamento excluído com sucesso!");
+        form.reset();
+                carregarEquipamentos();
+
+        } catch (erro) {
+                console.error("Erro na requisição DELETE:", erro);
+                alert("Não foi possível conectar com o servidor.");
+         }
+});
+
+
+
+
+    </script>
+
 </body>
 </html>
-
+             
