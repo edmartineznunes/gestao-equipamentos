@@ -10,20 +10,6 @@ from app import models
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
-#Criação da tabela do DB baseada no modelo(models.py)
-Base.metadata.create_all(bind=engine)
-
-from fastapi import FastAPI
-from fastapi import HTTPException
-from pydantic import BaseModel
-
-from app.database import engine, Base
-from app import models
-
-
-from fastapi import Depends
-from sqlalchemy.orm import Session
-from app.database import get_db
 
 
 #criação da tabela no DB baseada no modelo (models.py)
@@ -84,7 +70,23 @@ def atualizar_equipamento(identificacao:str, equipamento:Equipamento, db:Session
         item.nome = equipamento.nome
         item.descricao = equipamento.descricao
         db.commit()
-       )
+        db.refresh(item)
+
+
+        return {
+                "mensagem":"Equipamentos atulizado com sucesso",
+                "dados": item }
+
+    raise HTTPException(
+        status_code = 404,
+        detail="Equipamento não encontrado"
+
+        )
+
+
+
+
+
 
 
 @app.delete("/equipamento/{identificacao}")
