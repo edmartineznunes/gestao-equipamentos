@@ -38,6 +38,27 @@ jobs:
             -o StrictHostKeyChecking=yes \
             "$SERVER_USER@$SERVER_HOST" \
             'echo "Conexão SSH estabelecida!"; hostname; whoami'
+       
+
+      - name: Executar deploy no servidor
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT }}
+        run: |
+          ssh -i ~/.ssh/id_ed25519 \
+            -p "$SERVER_PORT" \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            "$SERVER_USER@$SERVER_HOST" \
+            'set -e
+             cd /opt/projetos/gestao-equipamentos
+             echo "Atualizando codigo..."
+             git pull --ff-only origin main
+             echo "Reconstruindo e atualizando containers..."
+             docker compose up -d --build
+             echo "Deploy concluido!"
+             docker compose ps'
 
 
 
