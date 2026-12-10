@@ -33,65 +33,61 @@ app = FastAPI(
 @app.get("/")
 def inicio():
     return {
-        "mensagem": "API Gestão de Equipamentos",
-        "status": "online"
-    }
+            "mensagem": "API Gestão de Equipamentos",
+           "status":"online"
+           }
 
 @app.get("/equipamentos")
-def listar_equipamentos ( db: Session = Depends(get_db) ):
-    
+def listar_equipamentos(db:Session = Depends(get_db)):
+
     dados = db.query(models.Equipamento).all()
 
+
     return {
-        "mensagem": "Lista de equipamentos",
-        "dados": dados
+            "mensagem": "Lista de Equipamentos",
+            "dados": dados
     }
 
 @app.post("/equipamentos")
-def cadastrar_equipamento(equipamento:Equipamento):
-    novo = equipamento.model_dump()
-
-    equipamentos.append(novo)
+def cadastro_equipamentos(equipamento:Equipamento , db: Session = Depends(get_db)):
+    #novo = equipamento.model_dump() -> transforma em um dicionario a requisição que chega.
+    novo = models.Equipamento(**equipamento.model_dump())
+    db.add(novo)
+    db.commit()
+    db.refresh(novo) # -> recupera o registro para a memoria , necessario quando retornar o objeto novo.
 
     return{
-            "mensagem": "Equipamento cadastrado com sucesso",
-            "dados": novo
-        }
+        "mensagem":"Equipamento cadastrado com sucesso",
+        "dados": novo
+    }
 
-@app.put("/equipamentos/{identificacao}")
-def atualizar_equipamento(identificacao: str, equipamento: Equipamento):
+@app.put("/equipamento/{identificacao}")
+def atualizar_equipamento(identificacao:str, equipamento:Equipamento, db:Session=Depends(get_db)):
 
-    for item in equipamentos:
+    item = db.query(models.Equipamento).filter(models.Equipamento.identificacao == identificacao).first()
+    if item:
+        item.nome = equipamento.nome
+        item.descricao = equipamento.descricao
+        db.commit()
+       )
 
-        if item["identificacao"] == identificacao:
 
-            item["nome"] = equipamento.nome
-            item["descricao"] = equipamento.descricao
+@app.delete("/equipamento/{identificacao}")
+def excluir_equipamento(identificacao:str,db:Session=Depends(get_db)):
 
-            return {
-                "mensagem": "Equipamento atualizado com sucesso",
-                "dados": item
-            }
+    item = db.query(models.Equipamento).filter(models.Equipamento.identificacao == identificacao).first()
+    if item:
+        db.delete(item)
+        db.commit()
 
-    raise HTTPException(
-            status_code=404,
-            detail="Equipamento não encontrado" )
-
-@app.delete("/equipamentos/{identificacao}")
-def excluir_equipamento(identificacao: str):
-
-    for item in equipamentos:
-
-        if item["identificacao"] == identificacao:
-
-            equipamentos.remove(item)
-
-            return {
-                "mensagem": "Equipamento excluído com sucesso",
-                "dados": item
-            }
+        return{
+                "mensagem": "Equipamento Excluido com Sucesso !",
+                "dados": item }
 
     raise HTTPException(
         status_code=404,
         detail="Equipamento não encontrado"
-    )
+
+        )
+
+
