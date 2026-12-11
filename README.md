@@ -141,3 +141,12 @@ A aplicação disponibiliza operações de cadastro, consulta, edição e exclus
 **Resultado final**
 
 ![Resultado final](docs/images/04-resultado_final.png)
+
+
+## Contato
+
+Gostou do projeto ou deseja conversar sobre desenvolvimento, tecnologia ou oportunidades profissionais?
+
+Entre em contato:
+
+📧 **E-mail:** eduardomartineznunes@gmail.com
