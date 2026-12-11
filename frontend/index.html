@@ -83,7 +83,7 @@
 
         // Executa a função automaticamente assim que a página terminar de carregar
         document.addEventListener("DOMContentLoaded", carregarEquipamentos);
- 	const form = document.getElementById("form-equipamento");
+ 	    const form = document.getElementById("form-equipamento");
 
         form.addEventListener("submit", async function(evento) {
                 // 1. Impede que o navegador recarregue a página ao clicar no botão
@@ -114,41 +114,54 @@
 
                         // 4. Limpa os campos do formulário e recarrega a lista na tela
                         form.reset();
-                        carregarEquipamentos();
+                            await carregarEquipamentos();
                 } catch (erro) {
                         console.error("Erro na requisição POST:", erro);
                         alert("Não foi possível conectar com o servidor.");
                 }
         });
-        const btnAtualizar = document.getElementById("btn-atualizar");
-        const btnDeletar = document.getElementById("btn-deletar");
+    
+    const btnAtualizar = document.getElementById("btn-atualizar");
 
-        
-    	async function carregarEquipamentos() {
-    	const listaDiv = document.getElementById("lista-equipamentos");
+    btnAtualizar.addEventListener("click", async function() {
+    const identificacao = form.identificacao.value.trim();
 
-    	try {
-		const resposta = await fetch(`/api/equipamento/${identificacao}`, {
-		method: "PUT",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify(dadosAtualizados)
-	});
+    if (!identificacao) {
+        alert("Informe a identificação do equipamento.");
+        return;
+    }
 
-	if (!resposta.ok) {
-		const erro = await resposta.json();
-		alert("Erro ao atualizar: " + (erro.detail || "Equipamento não encontrado."));
-	return;
-	}
+    const dadosAtualizados = {
+        identificacao: identificacao,
+        nome: form.nome.value.trim(),
+        descricao: form.descricao.value.trim()
+    };
 
-	alert("Equipamento atualizado com sucesso!");
-	form.reset();
-	carregarEquipamentos();
+    try {
+        const resposta = await fetch(`/api/equipamento/${identificacao}`, {
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(dadosAtualizados)
+        });
 
-	} catch (erro) {
-		console.error("Erro na requisição PUT:", erro);
-		alert("Não foi possível conectar com o servidor.");
-	}
-};
+        if (!resposta.ok) {
+            const erro = await resposta.json();
+            alert("Erro ao atualizar: " + (erro.detail || "Equipamento não encontrado."));
+            return;
+        }
+
+        alert("Equipamento atualizado com sucesso!");
+        form.reset();
+        await carregarEquipamentos();
+
+    } catch (erro) {
+        console.error("Erro na requisição PUT:", erro);
+        alert("Não foi possível conectar com o servidor.");
+    }
+});
+
+const btnDeletar = document.getElementById("btn-deletar");   
+
 
 
 	// ROTINA 2: DELETAR (DELETE /equipamento/{identificacao})
@@ -177,7 +190,7 @@
 
 	alert("Equipamento excluído com sucesso!");
 	form.reset();
-		carregarEquipamentos();
+		await carregarEquipamentos();
 
 	} catch (erro) {
 		console.error("Erro na requisição DELETE:", erro);
